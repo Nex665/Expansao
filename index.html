@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Contatos Úteis do Grupo</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+
+  <body>
+    <h1>Contatos Úteis do Grupo</h1>
+    <p>Cadastre e consulte telefones de serviços e pessoas de confiança da comunidade.</p>
+
+    <fieldset>
+      <legend>Novo contato</legend>
+      <label for="nome">Nome do serviço ou pessoa</label>
+      <input id="nome" type="text">
+      <label for="categoria">Categoria</label>
+      <select id="categoria">
+        <option>Saúde</option>
+        <option>Reparos</option>
+        <option>Comércio</option>
+        <option>Emergência</option>
+        <option>Outros</option>
+      </select>
+      <label for="telefone">Telefone</label>
+      <input id="telefone" type="tel" placeholder="Ex: (41) 99999-9999">
+      <button id="salvar">Salvar</button>
+      <div id="msg"></div>
+    </fieldset>
+
+    <label for="busca">Buscar por nome</label>
+    <input id="busca" type="text" placeholder="Digite para filtrar">
+    <ul id="lista"></ul>
+
+    <script src="script.js"></script>
+  </body>
+</html>
