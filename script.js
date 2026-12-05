@@ -1,60 +1,49 @@
 
 const CHAVE_STORAGE = "contatosUteis";
+const CATEGORIAS = ["Saúde", "Reparos", "Comércio", "Emergência", "Outros"];
 
 
 const TERMOS_BLOQUEADOS = [
-
-  "porra", "caralho", "carai", "merda", "bosta",
-  "bostinha", "cacete", "desgraca", "desgracado",
-  "desgracada", "inferno","puta", "putaria", "puto", "putinha",
-  "foda", "foder", "fodido", "fodida",
-  "fudido", "fudida", "fodase", "foda se",
-  "buceta", "piroca", "rola", "pau",
-  "cu", "cuzao", "cuzona", "caralhada",
+  "porra", "caralho", "carai", "caralhada", "merda", "bosta", "bostinha", "cacete",
+  "desgraca", "desgracado", "desgracada",
+  "puta", "putaria", "puto", "putinha",
+  "foda", "foder", "fodido", "fodida", "fudido", "fudida", "fodase", "foda se",
+  "buceta", "piroca", "cu", "cuzao", "cuzona",
   "fdp", "filho da puta", "filha da puta",
-  "arrombado", "arrombada", "babaca",
-  "idiota", "imbecil", "otario", "otaria",
-  "vagabundo", "vagabunda", "canalha",
-  "desgraçado", "desgraçada", "retardado",
-  "retardada", "escroto", "escrota",
-  "lixo humano","viado", "bicha", "preto", "nigger"
+  "arrombado", "arrombada", "babaca", "idiota", "imbecil", "otario", "otaria",
+  "vagabundo", "vagabunda", "canalha", "retardado", "retardada", "escroto", "escrota",
+  "lixo humano", "viado", "bicha", "nigger"
 ];
 
-function normalizarTexto(texto) {
-  return texto
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9]+/g, " ")
-    .trim();
-}
-
-function contemTermoBloqueado(texto) {
-  const textoNormalizado = ` ${normalizarTexto(texto)} `;
-
-  return TERMOS_BLOQUEADOS.some(termo => {
-    const termoNormalizado = normalizarTexto(termo);
-    return textoNormalizado.includes(` ${termoNormalizado} `);
-  });
-}
 
 const NUMEROS_CURTOS = ["100", "180", "181", "188", "190", "191", "192", "193", "194", "197", "198", "199"];
+
 const SUBSTITUICOES_LEET = { "0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "@": "a", "$": "s" };
 
 
-let contatos = {};
+let contatos = Object.create(null);
 let chaveEmEdicao = null;
-
 
 const $ = (id) => document.getElementById(id);
 const semAcento = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 const gerarChave = (nome) => nome.trim().toLowerCase();
 
+const formaComparacao = (nome) => semAcento(nome.trim().toLowerCase()).replace(/\s+/g, " ");
+
+function normalizarTexto(texto) {
+  return semAcento(texto.toLowerCase()).replace(/[^a-z0-9]+/g, " ").trim();
+}
+const TERMOS_NORMALIZADOS = TERMOS_BLOQUEADOS.map(normalizarTexto);
+
 function contemTermoInadequado(nome) {
-  const base = semAcento(nome.toLowerCase());
-  const leet = base.replace(/[01345@$]/g, (c) => SUBSTITUICOES_LEET[c]);
-  return [base, leet].some((texto) =>
-    texto.split(/[^a-z0-9]+/).filter(Boolean).some((p) => TERMOS_BLOQUEADOS.includes(p)));
+  const comLeet = nome.toLowerCase().replace(/[01345@$]/g, (c) => SUBSTITUICOES_LEET[c]);
+  return [normalizarTexto(nome), normalizarTexto(comLeet)].some((texto) =>
+    TERMOS_NORMALIZADOS.some((termo) => ` ${texto} `.includes(` ${termo} `)));
+}
+
+function existeNome(nome, ignorarChave) {
+  const alvo = formaComparacao(nome);
+  return Object.keys(contatos).some((k) => k !== ignorarChave && formaComparacao(contatos[k].nome) === alvo);
 }
 
 function validarNome(nome) {
@@ -79,10 +68,20 @@ function validarTelefone(valor) {
 
 
 function carregar() {
+  contatos = Object.create(null);
   try {
-    const salvo = localStorage.getItem(CHAVE_STORAGE);
-    if (salvo) contatos = JSON.parse(salvo) || {};
-  } catch (e) { contatos = {}; }
+    const dados = JSON.parse(localStorage.getItem(CHAVE_STORAGE));
+    if (!dados || typeof dados !== "object" || Array.isArray(dados)) return;
+    Object.entries(dados).forEach(([chave, c]) => {
+      if (c && typeof c.nome === "string" && c.nome.trim() && typeof c.telefone === "string") {
+        contatos[chave] = {
+          nome: c.nome,
+          categoria: CATEGORIAS.includes(c.categoria) ? c.categoria : "Outros",
+          telefone: c.telefone
+        };
+      }
+    });
+  } catch (e) { contatos = Object.create(null); }
 }
 function formatarTelefoneDigitando() {
   const campo = $("telefone");
@@ -194,7 +193,7 @@ function salvarContato(evento) {
   if (erroNome || tel.erro) { (erroNome ? $("nome") : $("telefone")).focus(); return; }
 
   const chave = gerarChave(nome);
-  if (chave !== chaveEmEdicao && contatos[chave]) {
+  if (existeNome(nome, chaveEmEdicao)) {
     $("erro-nome").textContent = "Já existe um contato com esse nome. Use Editar para alterá-lo.";
     $("nome").classList.add("invalido"); $("nome").focus(); return;
   }

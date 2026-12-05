@@ -51,4 +51,5 @@
     li.contato .botoes { display: flex; gap: 8px; }
     li.contato .botoes button { flex: 1; }
     .acoes button { flex: 1; }
+    button.pequeno { min-height: 44px; }
   }
