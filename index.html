@@ -1,38 +1,66 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-  <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Contatos Úteis do Grupo</title>
-    <link rel="stylesheet" href="style.css">
-  </head>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contatos Úteis</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header><div class="interno">
+  <h1>Contatos Úteis</h1>
+  <p>Cadastre e consulte telefones de serviços e pessoas de confiança da comunidade.</p>
+</div></header>
 
-  <body>
-    <h1>Contatos Úteis do Grupo</h1>
-    <p>Cadastre e consulte telefones de serviços e pessoas de confiança da comunidade.</p>
+<main>
+  <section class="card" aria-labelledby="titulo-form">
+    <h2 id="titulo-form">Novo contato</h2>
+    <p class="dica" id="dica-form">Preencha os campos marcados com * e clique em Salvar.</p>
+    <form id="formulario" novalidate>
+      <div class="campo">
+        <label for="nome">Nome do serviço ou da pessoa <span class="obrig">*</span></label>
+        <input id="nome" type="text" maxlength="60" autocomplete="off"
+               placeholder="Ex.: Maria Souza – Eletricista" aria-describedby="ajuda-nome erro-nome">
+        <div class="ajuda" id="ajuda-nome">Use o nome do serviço ou da pessoa, sem apelidos ofensivos.</div>
+        <div class="erro" id="erro-nome" role="alert"></div>
+      </div>
+      <div class="campo">
+        <label for="categoria">Categoria</label>
+        <select id="categoria">
+          <option>Saúde</option><option>Reparos</option><option>Comércio</option>
+          <option>Emergência</option><option>Outros</option>
+        </select>
+      </div>
+      <div class="campo">
+        <label for="telefone">Telefone <span class="obrig">*</span></label>
+        <input id="telefone" type="tel" inputmode="numeric"
+          maxlength="15" autocomplete="off"
+          placeholder="Ex.: (41) 99999-9999"
+          aria-describedby="ajuda-tel erro-tel">
+        <div class="ajuda" id="ajuda-tel">Informe DDD e número. Números de emergência de 3 dígitos (ex.: 192) também são aceitos.</div>
+        <div class="erro" id="erro-tel" role="alert"></div>
+      </div>
+      <div class="acoes">
+        <button type="submit" class="primario" id="salvar">Salvar</button>
+        <button type="button" id="cancelar" hidden>Cancelar edição</button>
+      </div>
+      <div id="status" role="status" aria-live="polite"></div>
+    </form>
+  </section>
 
-    <fieldset>
-      <legend>Novo contato</legend>
-      <label for="nome">Nome do serviço ou pessoa</label>
-      <input id="nome" type="text">
-      <label for="categoria">Categoria</label>
-      <select id="categoria">
-        <option>Saúde</option>
-        <option>Reparos</option>
-        <option>Comércio</option>
-        <option>Emergência</option>
-        <option>Outros</option>
-      </select>
-      <label for="telefone">Telefone</label>
-      <input id="telefone" type="tel" placeholder="Ex: (41) 99999-9999">
-      <button id="salvar">Salvar</button>
-      <div id="msg"></div>
-    </fieldset>
-
-    <label for="busca">Buscar por nome</label>
-    <input id="busca" type="text" placeholder="Digite para filtrar">
+  <section class="card" aria-labelledby="titulo-lista">
+    <div class="topo-lista">
+      <h2 id="titulo-lista">Contatos cadastrados</h2>
+      <span id="contador"></span>
+    </div>
+    <div class="campo" style="margin-top:10px">
+      <label for="busca">Buscar por nome</label>
+      <input id="busca" type="search" placeholder="Digite parte do nome para filtrar">
+    </div>
     <ul id="lista"></ul>
-
-    <script src="script.js"></script>
-  </body>
+    <p class="nota">Os dados ficam salvos neste navegador.</p>
+  </section>
+</main>
+<script src="script.js" defer></script>
+</body>
 </html>
