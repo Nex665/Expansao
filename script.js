@@ -3,10 +3,40 @@ const CHAVE_STORAGE = "contatosUteis";
 
 
 const TERMOS_BLOQUEADOS = [
-  "porra", "caralho", "merda", "bosta", "puta", "putaria", "foda", "fodase", "fdp",
-  "cuzao", "arrombado", "babaca", "idiota", "imbecil", "otario", "vagabundo", "vagabunda",
-  "viado", "bicha", "buceta", "piroca", "cacete", "preto", "nigger"
+
+  "porra", "caralho", "carai", "merda", "bosta",
+  "bostinha", "cacete", "desgraca", "desgracado",
+  "desgracada", "inferno","puta", "putaria", "puto", "putinha",
+  "foda", "foder", "fodido", "fodida",
+  "fudido", "fudida", "fodase", "foda se",
+  "buceta", "piroca", "rola", "pau",
+  "cu", "cuzao", "cuzona", "caralhada",
+  "fdp", "filho da puta", "filha da puta",
+  "arrombado", "arrombada", "babaca",
+  "idiota", "imbecil", "otario", "otaria",
+  "vagabundo", "vagabunda", "canalha",
+  "desgraçado", "desgraçada", "retardado",
+  "retardada", "escroto", "escrota",
+  "lixo humano","viado", "bicha", "preto", "nigger"
 ];
+
+function normalizarTexto(texto) {
+  return texto
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+function contemTermoBloqueado(texto) {
+  const textoNormalizado = ` ${normalizarTexto(texto)} `;
+
+  return TERMOS_BLOQUEADOS.some(termo => {
+    const termoNormalizado = normalizarTexto(termo);
+    return textoNormalizado.includes(` ${termoNormalizado} `);
+  });
+}
 
 const NUMEROS_CURTOS = ["100", "180", "181", "188", "190", "191", "192", "193", "194", "197", "198", "199"];
 const SUBSTITUICOES_LEET = { "0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "@": "a", "$": "s" };
